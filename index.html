@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,58 +6,70 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JEFFINO AI</title>
 <style>
-body {
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 30px 15px;
+*{box-sizing:border-box}
+body{
+margin:0;background:#090d16;color:white;
+font-family:Arial,sans-serif;
+height:100vh;display:flex;flex-direction:column
 }
-h1 { color: #00d4ff; }
-#chat {
-  max-width: 500px;
-  margin: auto;
+header{
+padding:20px;background:#111827;
+border-bottom:1px solid #263449;
+font-size:23px;font-weight:bold;
+color:#45caff
 }
-#messages {
-  background: #1e293b;
-  min-height: 250px;
-  padding: 15px;
-  border-radius: 12px;
-  text-align: left;
-  margin-bottom: 15px;
+header small{display:block;color:#9ba9bd;font-size:12px;margin-top:5px}
+#chat{flex:1;overflow-y:auto;padding:18px}
+.message{
+padding:13px 15px;margin:12px 0;
+border-radius:13px;max-width:88%;
+line-height:1.5;white-space:pre-wrap
 }
-input {
-  width: 65%;
-  padding: 12px;
-  border-radius: 8px;
-  border: none;
+.bot{background:#18263a}
+.user{background:#075985;margin-left:auto}
+footer{padding:12px;background:#111827;display:flex;gap:8px}
+input{
+flex:1;min-width:0;padding:14px;border:0;
+border-radius:10px;background:#263449;color:white
 }
-button {
-  padding: 12px;
-  background: #00bfff;
-  border: none;
-  border-radius: 8px;
+button{
+border:0;border-radius:10px;padding:12px;
+background:#06a5e9;color:white;font-weight:bold
 }
 </style>
 </head>
 <body>
+<header>
+JEFFINO AI
+<small>Your personal intelligent assistant</small>
+</header>
 <div id="chat">
-<h1>JEFFINO AI</h1>
-<p>Your personal AI assistant</p>
-<div id="messages">
-<p>JEFFINO AI: Welcome! How can I help you today?</p>
+<div class="message bot">
+Hello! Welcome to JEFFINO AI.
+
+I'm ready to assist you. What would you like to do today?
 </div>
-<input id="question" placeholder="Ask me anything...">
-<button onclick="sendMessage()">Send</button>
 </div>
+<footer>
+<input id="question" placeholder="Ask JEFFINO AI..." />
+<button onclick="sendMessage()">SEND</button>
+</footer>
 <script>
-function sendMessage() {
- const input = document.getElementById("question");
- const messages = document.getElementById("messages");
- if (!input.value.trim()) return;
- messages.innerHTML += "<p>You: " + input.value.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) + "</p>";
- messages.innerHTML += "<p>JEFFINO AI: I'm here! AI connection will be added next.</p>";
- input.value = "";
+function sendMessage(){
+const input=document.getElementById("question");
+const chat=document.getElementById("chat");
+const question=input.value.trim();
+if(!question)return;
+const user=document.createElement("div");
+user.className="message user";
+user.textContent=question;
+chat.appendChild(user);
+const bot=document.createElement("div");
+bot.className="message bot";
+bot.textContent="Your message has been received. AI connection is not yet configured.";
+chat.appendChild(bot);
+input.value="";
+chat.scrollTop=chat.scrollHeight;
 }
 </script>
 </body>
