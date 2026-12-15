@@ -1,0 +1,7 @@
+
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jeffino-ai-brain-2",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-15"
+}
