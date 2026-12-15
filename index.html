@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEFFINO AI</title>
+<style>
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 30px 15px;
+}
+h1 { color: #00d4ff; }
+#chat {
+  max-width: 500px;
+  margin: auto;
+}
+#messages {
+  background: #1e293b;
+  min-height: 250px;
+  padding: 15px;
+  border-radius: 12px;
+  text-align: left;
+  margin-bottom: 15px;
+}
+input {
+  width: 65%;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+}
+button {
+  padding: 12px;
+  background: #00bfff;
+  border: none;
+  border-radius: 8px;
+}
+</style>
+</head>
+<body>
+<div id="chat">
+<h1>JEFFINO AI</h1>
+<p>Your personal AI assistant</p>
+<div id="messages">
+<p>JEFFINO AI: Welcome! How can I help you today?</p>
+</div>
+<input id="question" placeholder="Ask me anything...">
+<button onclick="sendMessage()">Send</button>
+</div>
+<script>
+function sendMessage() {
+ const input = document.getElementById("question");
+ const messages = document.getElementById("messages");
+ if (!input.value.trim()) return;
+ messages.innerHTML += "<p>You: " + input.value.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) + "</p>";
+ messages.innerHTML += "<p>JEFFINO AI: I'm here! AI connection will be added next.</p>";
+ input.value = "";
+}
+</script>
+</body>
+</html>
