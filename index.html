@@ -5,11 +5,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090d16">
+<meta name="description" content="JEFFINO AI personal intelligent assistant">
 <title>JEFFINO AI</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d16;color:white;font-family:Arial;height:100dvh;display:flex;flex-direction:column}
+body{margin:0;background:#090d16;color:white;font-family:Arial,sans-serif;height:100dvh;display:flex;flex-direction:column}
 header{padding:20px;background:#111827;color:#45caff;font-size:23px;font-weight:bold}
 header small{display:block;color:#aaa;font-size:12px;margin-top:5px}
 #chat{flex:1;overflow:auto;padding:15px}
@@ -24,10 +26,10 @@ button{background:#06a5e9;color:white;border:0;border-radius:10px;padding:12px;f
 <body>
 <header>JEFFINO AI<small>Your personal intelligent assistant</small></header>
 <div id="chat">
-<div class="message bot">Hello! Welcome to JEFFINO AI. How can I help you today?</div>
+<div class="message bot">Hello! Welcome to JEFFINO AI. Your personal assistant is ready.</div>
 </div>
 <footer>
-<input id="question" placeholder="Ask JEFFINO AI...">
+<input id="question" placeholder="Ask JEFFINO AI..." autocomplete="off">
 <button onclick="sendMessage()">SEND</button>
 </footer>
 <script>
@@ -42,10 +44,15 @@ u.textContent=q;
 chat.appendChild(u);
 const b=document.createElement('div');
 b.className='message bot';
-b.textContent='Message received! Our AI brain is not connected yet.';
+b.textContent='Your message was received. Our AI engine will be connected in the next development stage.';
 chat.appendChild(b);
 input.value='';
 chat.scrollTop=chat.scrollHeight;
+}
+if('serviceWorker' in navigator){
+window.addEventListener('load',()=>{
+navigator.serviceWorker.register('./sw.js').catch(console.error);
+});
 }
 </script>
 </body>
