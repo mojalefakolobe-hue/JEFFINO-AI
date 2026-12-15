@@ -1,55 +1,95 @@
 
+const GEMINI_MODEL = "gemini-2.5-flash";
+
+const SYSTEM_INSTRUCTION = `
+You are JEFFINO AI, a smart personal AI assistant
+created by Mojalefa Kolobe.
+
+You are friendly, intelligent, helpful and respectful.
+You assist with business, technology, education,
+research, creativity and everyday problems.
+
+Use clear and simple language.
+Give practical answers and explain things step by step.
+`;
+
 export default {
   async fetch(request, env) {
-    const corsHeaders = {
+    const cors = {
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type"
     };
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, {
-        headers: corsHeaders
-      });
-    }
-
-    const json = (data, status = 200) =>
+    const respond = (data, status = 200) =>
       new Response(JSON.stringify(data), {
         status,
         headers: {
-          ...corsHeaders,
+          ...cors,
           "Content-Type": "application/json"
         }
       });
 
-    const url = new URL(request.url);
-
-    if (url.pathname !== "/api/chat") {
-      return json({ error: "JEFFINO AI is running." });
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: cors
+      });
     }
 
-    if (request.method !== "POST") {
-      return json({ error: "Method not allowed." }, 405);
+    const url = new URL(request.url);
+
+    if (request.method === "GET" && url.pathname === "/") {
+      return respond({
+        name: "JEFFINO AI BRAIN",
+        status: "online",
+        message: "Gemini backend is ready."
+      });
+    }
+
+    if (request.method !== "POST" || url.pathname !== "/chat") {
+      return respond({ error: "Endpoint not found." }, 404);
     }
 
     if (!env.GEMINI_API_KEY) {
-      return json({
-        error: "Gemini API key is missing."
+      return respond({
+        error: "GEMINI_API_KEY is missing."
       }, 500);
     }
 
     try {
       const body = await request.json();
-      const message = body.message;
 
-      if (!message || typeof message !== "string") {
-        return json({
-          error: "Please enter a message."
-        }, 400);
+      if (typeof body.message !== "string" || !body.message.trim()) {
+        return respond({ error: "Please enter a message." }, 400);
       }
 
+      const history = Array.isArray(body.history)
+        ? body.history.slice(-20)
+        : [];
+
+      const contents = [];
+
+      for (const item of history) {
+        if (
+          (item.role === "user" || item.role === "model") &&
+          typeof item.content === "string" &&
+          item.content.trim()
+        ) {
+          contents.push({
+            role: item.role,
+            parts: [{ text: item.content.slice(0, 10000) }]
+          });
+        }
+      }
+
+      contents.push({
+        role: "user",
+        parts: [{ text: body.message.trim().slice(0, 10000) }]
+      });
+
       const response = await fetch(
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
         {
           method: "POST",
           headers: {
@@ -58,16 +98,9 @@ export default {
           },
           body: JSON.stringify({
             systemInstruction: {
-              parts: [{
-                text: "You are JEFFINO AI, a helpful, intelligent and friendly personal AI assistant created by Jeffino. Answer clearly, accurately and respectfully. Help with technology, business, education, creativity and everyday questions. Never invent facts."
-              }]
+              parts: [{ text: SYSTEM_INSTRUCTION }]
             },
-            contents: [{
-              role: "user",
-              parts: [{
-                text: message
-              }]
-            }],
+            contents,
             generationConfig: {
               temperature: 0.7,
               maxOutputTokens: 2048
@@ -79,21 +112,33 @@ export default {
       const result = await response.json();
 
       if (!response.ok) {
-        return json({
-          error: result.error?.message || "Gemini request failed."
+        return respond({
+          error: "Gemini API request failed.",
+          details: result.error?.message || "Unknown error."
         }, response.status);
       }
 
-      const reply =
-        result.candidates?.[0]?.content?.parts
-          ?.map(part => part.text || "")
-          .join("") || "I could not generate a response.";
+      const reply = result.candidates?.[0]?.content?.parts
+        ?.map(part => part.text || "")
+        .join("")
+        .trim();
 
-      return json({ reply });
+      if (!reply) {
+        return respond({
+          error: "Gemini returned an empty response."
+        }, 502);
+      }
+
+      return respond({
+        success: true,
+        reply,
+        model: GEMINI_MODEL
+      });
 
     } catch (error) {
-      return json({
-        error: "Something went wrong. Please try again."
+      return respond({
+        error: "JEFFINO AI encountered an error.",
+        details: error.message
       }, 500);
     }
   }
